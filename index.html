@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorry Tisha</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            /* Prevent scrolling */
+            font-family: Arial, sans-serif;
+            background-color: #ffe6f2;
+            /* Pastel Pink */
+            user-select: none;
+            /* Prevent selection */
+        }
+
+        /* Phase 1: Screen Fill Container */
+        #fill-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+            /* Columns side by side */
+            align-items: flex-start;
+            overflow: hidden;
+            z-index: 10;
+            box-sizing: border-box;
+        }
+
+        .text-column {
+            display: flex;
+            flex-direction: column;
+            margin-right: 15px;
+            /* Space between columns */
+            white-space: nowrap;
+        }
+
+        .sorry-text {
+            font-family: Arial, sans-serif;
+            font-size: 20px;
+            color: #ff99cc;
+            font-weight: bold;
+            margin-bottom: 10px;
+            /* Space between lines */
+            opacity: 0;
+            animation: fadeIn 0.2s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Phase 2: Popup */
+        #popup-container {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            z-index: 20;
+            min-width: 300px;
+            border: 2px solid #ffccd5;
+        }
+
+        h1 {
+            color: #ff66a3;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        #btn-forgive {
+            background-color: #ffb3d9;
+            color: white;
+        }
+
+        #btn-forgive:hover {
+            background-color: #ff99cc;
+            transform: scale(1.05);
+        }
+
+        #btn-refuse {
+            background-color: #ffcccc;
+            color: #ff6666;
+        }
+
+        #btn-refuse:hover {
+            background-color: #ffb3b3;
+            transform: scale(1.05);
+        }
+
+        /* Phase 3: Success Message */
+        #success-container {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.95);
+            z-index: 30;
+            flex-direction: column;
+        }
+
+        #success-msg {
+            font-size: 40px;
+            color: #ff66a3;
+            font-weight: bold;
+            text-align: center;
+            animation: bounceIn 1s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="fill-container"></div>
+
+    <div id="popup-container">
+        <h1>sorry tisha have nai bolu</h1>
+        <div class="btn-group">
+            <button id="btn-forgive" onclick="handleForgive()">jaaa maaf karyo</button>
+            <button id="btn-refuse" onclick="handleRefuse()">nathi karvo maaf</button>
+        </div>
+    </div>
+
+    <div id="success-container">
+        <div id="success-msg">thankyuuuu so muchhh</div>
+    </div>
+
+    <script>
+        const container = document.getElementById('fill-container');
+        const popup = document.getElementById('popup-container');
+        const successContainer = document.getElementById('success-container');
+        const btnRefuse = document.getElementById('btn-refuse');
+
+        let refuseCount = 0;
+        const textContent = "sorry tisha";
+        let isFilling = true;
+
+        // Settings
+        const DELAY_BETWEEN_ITEMS = 50; // Slower animation speed
+        const DELAY_BETWEEN_COLS = 100;
+
+        function startSeparatedColumnFill() {
+            let currentColumn = createNewColumn();
+
+            function addText() {
+                if (!isFilling) return;
+
+                const span = document.createElement('div');
+                span.className = 'sorry-text';
+                span.innerText = textContent;
+                currentColumn.appendChild(span);
+
+                // Check vertical overflow of the current column
+                // We leave a small buffer to ensure it doesn't get cut off weirdly
+                if (currentColumn.scrollHeight > window.innerHeight) {
+
+                    // Check horizontal overflow of the main container
+                    if (container.scrollWidth > window.innerWidth) {
+                        finishAnimation();
+                        return;
+                    }
+
+                    // Start new column
+                    currentColumn = createNewColumn();
+                    setTimeout(addText, DELAY_BETWEEN_COLS);
+                } else {
+                    // Continue filling current column
+                    setTimeout(addText, DELAY_BETWEEN_ITEMS);
+                }
+            }
+
+            // Start the loop
+            addText();
+        }
+
+        function createNewColumn() {
+            const col = document.createElement('div');
+            col.className = 'text-column';
+            container.appendChild(col);
+            return col;
+        }
+
+        function finishAnimation() {
+            isFilling = false;
+            // Transition to popup
+            setTimeout(() => {
+                container.style.opacity = '0.3'; // Fade out background slightly
+                popup.style.display = 'block';
+            }, 1000);
+        }
+
+        // Start filling on load
+        window.onload = startSeparatedColumnFill;
+
+        function handleRefuse() {
+            refuseCount++;
+            if (refuseCount === 1) {
+                btnRefuse.innerText = "plese";
+            } else if (refuseCount === 2) {
+                btnRefuse.innerText = "requaste";
+            } else if (refuseCount === 3) {
+                btnRefuse.style.display = 'none';
+            }
+        }
+
+        function handleForgive() {
+            popup.style.display = 'none';
+            container.style.display = 'none'; // Remove background
+            successContainer.style.display = 'flex';
+        }
+
+    </script>
+</body>
+
+</html>
